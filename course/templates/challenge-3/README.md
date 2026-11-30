@@ -63,9 +63,22 @@ Keep the question "which colours do I send" apart from the question "how do I fi
 
 ## Two teams, one protocol
 
-After this first step comes a second one: your receiver reads the messages of another team's sender, and theirs reads yours. For that, each team writes down its method in `protocol-template.md` and hands it to the other. Nicolas announces when the pairs are formed.
+After this first step comes a second one, the interop test: your receiver reads the messages of another team's sender, and theirs reads yours. For that, each team writes down its method in `protocol-template.md` and hands it to the other. Nicolas announces when the pairs are formed.
 
 The template asks exactly the things you forget when you describe your own protocol: what happens if the start pattern happens to appear inside the message, which characters are allowed at all, how the end is recognised. The most useful part is section 8, the complete example. Whoever does not understand your text usually understands the example.
+
+**Building the receiver for the other team.** Copy your `listener.py` to a new file in the same folder, named after the other team, for example `listener_team_07.py`. In it, take over the other team's `COLORS` (the same colours in the same order), `SYMBOL_RATE`, `CODEBOOK` and `LENGTH` from their specification, and write `receive_message` and whatever it needs for their method. Your own `listener.py` stays as it is: it is the sender the other team reads.
+
+**Running the interop test.** It takes two laptops, one device on each, and both need WLAN. Each side adds the other team's name to its last line, as it appears on the challenge board:
+
+```python
+run_test(send_message, receive_message, calibrate, symbols=COLORS, codebook=CODEBOOK,
+         gain=GAIN, integration_time=INTEGRATION_TIME, listen=True, partner="team-07")
+```
+
+The sending team starts its own `listener.py` and answers `s`; the receiving team starts the file it built from the specification and answers `r`. The course server pairs the two laptops and runs the test as usual: calibration, three messages from the server, the secret pause. Then you swap: the other team sends, your team receives. `text=` and `simulate=True` do not work with `partner=`; try your receiver out with your own sender first.
+
+When all three messages of a run arrive without a mistake, the [challenge board](https://lifi.hsos.uber.space/challenges) ticks "read another team" for the receiving team and "was read" for the sending team, by itself. The interop runs show up in both teams' cockpits; they do not count for the ranking of Challenge 3. If a message comes out wrong, the mistake can sit in the specification as well as in the code: compare section 8 with what the receiver read, and talk to the other team.
 
 ## What to keep
 

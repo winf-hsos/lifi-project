@@ -6,22 +6,20 @@
 
 ## 1. The symbols
 
-How many symbols do you use, and which ones are they?
+How many symbols do you use, and which ones are they? List them in the order of your `COLORS`: `run_test` shows them in this order during the calibration, so the other team's `COLORS` needs the same colours in the same order.
 
-| Symbol | Colour values (r, g, b) |
-|---|---|
-| 0 | |
-| 1 | |
+| Symbol | Name in `COLORS` | Colour values (r, g, b) |
+|---|---|---|
+| 0 | | |
+| 1 | | |
 
 ## 2. Calibration
 
-How does it run? How many repetitions per symbol, in which order, how long is each symbol shown?
-
-How does the receiver recognise that the calibration is over and the actual message begins?
+`run_test` shows every colour of `COLORS` once and hands the readings to `calibrate`; that part is the same for everybody. What does your `calibrate` make of the readings, and how does your `receive_symbol` decide which colour it sees? Which `GAIN` and `INTEGRATION_TIME` work for you?
 
 ## 3. Time
 
-How many symbols per second? How long is a symbol shown, and are there pauses in between?
+How many symbols per second (`SYMBOL_RATE`)? How long is a symbol shown, and are there pauses in between?
 
 How do you make sure that sender and receiver still match up even after many symbols?
 
