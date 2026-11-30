@@ -76,7 +76,9 @@ run_test(send_message, receive_message, calibrate, symbols=COLORS, codebook=CODE
          gain=GAIN, integration_time=INTEGRATION_TIME, listen=True, partner="team-07")
 ```
 
-The sending team starts its own `listener.py` and answers `s`; the receiving team starts the file it built from the specification and answers `r`. The course server pairs the two laptops and runs the test as usual: calibration, three messages from the server, the secret pause. Then you swap: the other team sends, your team receives. `text=` and `simulate=True` do not work with `partner=`; try your receiver out with your own sender first.
+The sending team starts its own `listener.py` and answers `s`; the receiving team starts the file it built from the specification and answers `r`. The course server pairs the two laptops and runs the test as usual: calibration, three messages from the server, the secret pause. Then you swap: the other team sends, your team receives. `text=` and `simulate=True` do not work with `partner=`.
+
+**Testing before the interop run.** Your own sender cannot test the new receiver, because it speaks your protocol and not theirs. So write `send_message` in the new file as well, following the other team's specification, and run that file on its own as usual, without `partner=`: with `simulate=True`, with `text=`, with both devices on one laptop. If your receiver reads your version of their sender, you have understood their specification; if the interop run then still fails, the difference between your `send_message` and theirs shows you where the specification was unclear.
 
 When all three messages of a run arrive without a mistake, the [challenge board](https://lifi.hsos.uber.space/challenges) ticks "read another team" for the receiving team and "was read" for the sending team, by itself. The interop runs show up in both teams' cockpits; they do not count for the ranking of Challenge 3. If a message comes out wrong, the mistake can sit in the specification as well as in the code: compare section 8 with what the receiver read, and talk to the other team.
 
