@@ -1,4 +1,4 @@
-# Source of `lifi_hardware` 0.9.1
+# Source of `lifi_hardware` 0.10.0
 
 This is the complete public part of the module, copied from <https://github.com/winf-hsos/lifi-hardware>. It is the only authority on which functions exist. Do not use methods that are not defined here; the raw Tinkerforge objects are reachable as `lifi.led.raw` and `lifi.sensor.raw`, but beginners should not need them.
 
@@ -70,7 +70,7 @@ from tinkerforge.bricklet_rgb_led_v2 import BrickletRGBLEDV2
 
 from ._telemetry import DEFAULT_SERVER, Telemetry, install_error_hook
 
-__version__ = "0.9.1"
+__version__ = "0.10.0"
 
 # Device identifiers used by Tinkerforge (device_identifier)
 _ID_RGB_LED = 2127               # RGB LED Bricklet 2.0
@@ -140,6 +140,7 @@ class Led:
         self.raw = raw           # the raw Tinkerforge object
         self._log = log
         self.uid = raw.uid_string
+        self.changes = 0         # how often the colour was set (Challenge 3 counts it)
 
     def set_color(self, r: int, g: int, b: int) -> None:
         """Sets the colour. The LED stays on until something else comes.
@@ -148,6 +149,7 @@ class Led:
         ``led.set_color(255, 0, 0)`` for red.
         """
         self.raw.set_rgb_value(r, g, b)
+        self.changes += 1
         self._log.write("set_color", r=r, g=g, b=b)
 
     def off(self) -> None:
@@ -904,7 +906,8 @@ def _wait(run, until, what):
 
 def run_test(send_symbol, receive_symbol, calibrate=None, symbols=None,
              runs=20, team=None, gain=None, integration_time=None,
-             codebook=None, sentences=3, text=None):
+             codebook=None, sentences=3, text=None, listen=False, messages=3,
+             simulate=False):
     """The test for Challenge 1: how many symbols get through without a mistake?
 
     With a ``codebook`` it is the test for Challenge 2 instead (since
@@ -914,6 +917,13 @@ def run_test(send_symbol, receive_symbol, calibrate=None, symbols=None,
     ``text="HELLO WORLD"`` (since 0.9.1) sends your own text instead, as a
     quick practice run with both devices on one laptop that does not count;
     a list of texts sends one after the other.
+
+    With ``listen=True`` (since 0.10.0) it is the test for Challenge 3: the
+    first two arguments are ``send_message`` and ``receive_message``, the
+    receiver no longer learns when a message begins or how long it is, and
+    ``messages`` says how many messages one run sends (3 count). See
+    _listen.py. ``simulate=True`` runs Challenge 3 without any device, with
+    a simulated LED and sensor inside this program.
 
     ``symbols`` is your alphabet, usually ``COLORS``: its names are the
     symbols. ``send_symbol(name)`` shows the symbol with that name.
@@ -949,6 +959,15 @@ def run_test(send_symbol, receive_symbol, calibrate=None, symbols=None,
     if integration_time is not None and integration_time not in _INTEGRATION_TIMES:
         raise ValueError(f"There is no integration time of {integration_time} ms. "
                          f"Allowed: {sorted(_INTEGRATION_TIMES)}")
+    if listen:
+        from ._listen import run_listen_test
+        return run_listen_test(send_symbol, receive_symbol, calibrate, symbols,
+                               codebook, messages=messages, team=team, gain=gain,
+                               integration_time=integration_time, text=text,
+                               simulate=simulate)
+    if simulate:
+        raise TypeError("simulate=True works in Challenge 3, together with "
+                        "listen=True.")
     if codebook is not None:
         from ._word import run_word_test
         return run_word_test(send_symbol, receive_symbol, calibrate, symbols,
