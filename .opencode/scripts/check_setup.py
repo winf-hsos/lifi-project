@@ -128,12 +128,30 @@ def check_daemon():
 
 def check_server():
     """Is the course server reachable? Not having it is no error: everything works offline."""
+    import ssl
     import urllib.request
+    ok, certificate = False, False
     try:
         with urllib.request.urlopen(COURSE_SERVER + "/api/health", timeout=5) as r:
             ok = r.status == 200
-    except Exception:
-        ok = False
+    except Exception as error:
+        certificate = "CERTIFICATE_VERIFY_FAILED" in str(error)
+    if certificate:
+        # An antivirus that reads along on HTTPS (ESET and others): ask the
+        # operating system, as lifi_hardware does since 0.11.1
+        try:
+            from pip._vendor import truststore
+            context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            with urllib.request.urlopen(COURSE_SERVER + "/api/health", timeout=5,
+                                        context=context) as r:
+                ok = r.status == 200
+        except Exception:
+            ok = False
+        if not ok:
+            report("FAIL", "Course server", "Python does not accept its certificate",
+                   "Usually an antivirus that checks HTTPS (ESET, Kaspersky, Avast) is in "
+                   "between. Exclude python.exe from its SSL/TLS filtering, or ask Nicolas.")
+            return
     if ok:
         report("OK", "Course server", "reachable; your device announces itself there during the test")
     else:

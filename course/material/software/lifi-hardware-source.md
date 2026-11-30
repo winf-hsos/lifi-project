@@ -1,4 +1,4 @@
-# Source of `lifi_hardware` 0.11.0
+# Source of `lifi_hardware` 0.11.1
 
 This is the complete public part of the module, copied from <https://github.com/winf-hsos/lifi-hardware>. It is the only authority on which functions exist. Do not use methods that are not defined here; the raw Tinkerforge objects are reachable as `lifi.led.raw` and `lifi.sensor.raw`, but beginners should not need them.
 
@@ -70,7 +70,7 @@ from tinkerforge.bricklet_rgb_led_v2 import BrickletRGBLEDV2
 
 from ._telemetry import DEFAULT_SERVER, Telemetry, install_error_hook
 
-__version__ = "0.11.0"
+__version__ = "0.11.1"
 
 # Device identifiers used by Tinkerforge (device_identifier)
 _ID_RGB_LED = 2127               # RGB LED Bricklet 2.0
@@ -538,6 +538,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+from . import _https
 from typing import cast
 
 from . import _GAINS, _INTEGRATION_TIMES, LifiDevice, find_devices
@@ -734,7 +736,7 @@ def _api_once(method, path, body):
         _server() + path, method=method,
         data=None if body is None else json.dumps(body).encode("utf-8"),
         headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=_TIMEOUT) as response:
+    with _https.urlopen(request, timeout=_TIMEOUT) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
@@ -764,6 +766,9 @@ def _api(method, path, body=None):
             failure = error
         except (urllib.error.URLError, TimeoutError, OSError) as error:
             failure = error
+            if _https.is_certificate_error(error):
+                # Asking again does not change a certificate (since 0.11.1)
+                raise
         if time.time() - started + pause > _RETRY_FOR:
             if isinstance(failure, urllib.error.HTTPError):
                 raise ServerError(f"the server answered {failure.code}") from None
@@ -1043,6 +1048,7 @@ def _alphabet(symbols, labels):
 
 def _start(role, labels, runs, team, device, settings=None, alphabet=None):
     """Asks the server for a new run, or falls back to a practice run."""
+    problem = None
     symbols = len(labels)
     if _server() is not None:
         try:
@@ -1063,15 +1069,17 @@ def _start(role, labels, runs, team, device, settings=None, alphabet=None):
             print(f"Run for {_paint(state['team'], 'bold')}: {symbols} symbols, "
                   f"{runs} runs, this run {note}.")
             return run
-        except (urllib.error.URLError, TimeoutError, OSError):
-            pass
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            problem = error
     if role != "both":
-        raise RuntimeError(
+        raise RuntimeError(_https.unreachable(
+            problem,
             "The course server cannot be reached. With two laptops, the server "
             "keeps the two in step, so this does not work offline. Check the "
-            "WLAN, or plug both devices into one laptop for a practice run.")
-    print(_paint("The course server cannot be reached: PRACTICE RUN, it does not count.",
-                 "yellow"))
+            "WLAN, or plug both devices into one laptop for a practice run."))
+    print(_paint(_https.unreachable(
+        problem, "The course server cannot be reached: PRACTICE RUN, it does "
+        "not count."), "yellow"))
     run = _Run(role, labels, runs, practice=True, run_id="practice")
     rng = random.SystemRandom()
     run.sequence = [rng.randrange(symbols) for _ in range(runs)]
@@ -1292,6 +1300,7 @@ import time
 import urllib.error
 
 from . import _challenge as c
+from . import _https
 
 CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ "   # every character a sentence can hold
 _HEARTBEAT = 2.0      # seconds between two signs of life during a long part
@@ -1515,6 +1524,7 @@ def _start(role, labels, sentences, team, device, settings, alphabet, codebook_i
     """Asks the server for a new run of Challenge 2, or falls back to a
     practice run with both devices on this laptop. With your own texts it
     does not ask the server at all."""
+    problem = None
     if texts:
         print(c._paint("Practice run with your own text: it does not count.",
                        "yellow"))
@@ -1539,15 +1549,17 @@ def _start(role, labels, sentences, team, device, settings, alphabet, codebook_i
             print(f"Run for {c._paint(state['team'], 'bold')}: {sentences} sentences "
                   f"with {len(labels)} colours, this run {note}.")
             return run
-        except (urllib.error.URLError, TimeoutError, OSError):
-            pass
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            problem = error
     if role != "both":
-        raise RuntimeError(
+        raise RuntimeError(_https.unreachable(
+            problem,
             "The course server cannot be reached. With two laptops, the server "
             "gives both the common start, so this does not work offline. Check "
-            "the WLAN, or plug both devices into one laptop for a practice run.")
-    print(c._paint("The course server cannot be reached: PRACTICE RUN, it does not "
-                   "count.", "yellow"))
+            "the WLAN, or plug both devices into one laptop for a practice run."))
+    print(c._paint(_https.unreachable(
+        problem, "The course server cannot be reached: PRACTICE RUN, it does "
+        "not count."), "yellow"))
     run = c._Run(role, labels, sentences, practice=True, run_id="practice")
     rng = random.SystemRandom()
     run.sequence = [" ".join(rng.choice(group) for group in _WORDS)

@@ -89,6 +89,18 @@ def ssl_context():
         return ssl.create_default_context()
 
 
+def system_context():
+    """Lets Windows or macOS check the certificate, as the browser does. This
+    helps when an antivirus such as ESET reads along on HTTPS and signs the
+    connection with a certificate of its own (30 November 2026). pip has
+    shipped truststore since version 24.2."""
+    try:
+        from pip._vendor import truststore
+        return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    except Exception:
+        return None
+
+
 def download(url):
     if url.startswith("file:"):
         with urllib.request.urlopen(url) as response:
@@ -99,8 +111,20 @@ def download(url):
     except (ssl.SSLError, urllib.error.URLError) as error:
         if "CERTIFICATE" not in str(error).upper():
             raise
-        with urllib.request.urlopen(url, timeout=60, context=ssl_context()) as r:
-            return r.read()
+        failure = error
+    # The certificate was rejected: first ask the operating system, then try
+    # pip's own certificates (a fresh macOS install has none of its own)
+    for context in (system_context(), ssl_context()):
+        if context is None:
+            continue
+        try:
+            with urllib.request.urlopen(url, timeout=60, context=context) as r:
+                return r.read()
+        except (ssl.SSLError, urllib.error.URLError) as error:
+            if "CERTIFICATE" not in str(error).upper():
+                raise
+            failure = error
+    raise failure
 
 
 # --- the ZIP way ---------------------------------------------------------------
