@@ -3,17 +3,36 @@
   "instructions": [
     ".opencode/course-assistant.md"
   ],
-  "model": "openai/gpt-6-luna",
-  "small_model": "openai/gpt-6-luna",
+  "model": "saia/qwen3-coder-next",
+  "small_model": "saia/glm-5.3-flash",
   "enabled_providers": [
+    "saia",
     "openai",
     "opencode"
   ],
   "provider": {
+    "saia": {
+      "name": "GWDG SAIA",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://chat-ai.academiccloud.de/v1"
+      },
+      "models": {
+        "qwen3-coder-next": {
+          "name": "Qwen3 Coder Next (course model)"
+        },
+        "qwen3.6-35b-a3b": {
+          "name": "Qwen 3.6 35B A3B"
+        },
+        "glm-5.3-flash": {
+          "name": "GLM 5.3 Flash"
+        }
+      }
+    },
     "openai": {
       "models": {
         "gpt-6-luna": {
-          "name": "GPT-6 Luna (course model)",
+          "name": "GPT-6 Luna (own OpenAI key)",
           "attachment": true,
           "modalities": {
             "input": [

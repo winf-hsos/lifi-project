@@ -77,9 +77,9 @@ Inside the folder you will see:
 Start OpenCode. On its start page you see a list **Projects** on the left.
 
 1. **Add your course folder.** Click the small folder icon with the plus next to *Projects* (its tooltip says *Add project*). A window opens: select your course folder, `lifi-project-main` or `lifi-project`, and click *Select Folder*. It now appears in the list of projects.
-2. **Start a session.** Click **New session**. Below the input field you see the model your course folder has selected for you: the course model from OpenAI. It needs the course key, which comes next.
+2. **Start a session.** Click **New session**. Below the input field you see the model your course folder has selected for you: Qwen3 Coder Next (course model) from the GWDG. It needs your own key, which comes next.
 
-**The course key.** You find it in ILIAS, a long line of characters. You enter it in OpenCode: click **Settings** below the list of projects, then **Providers** on the left. At the provider the key is for, click **+ Connect** (if it is not in the list, click *Show more providers* first), choose **API key** and paste it. A key costs money every time the assistant answers, so treat it like a password: do not send it to anyone and do not paste it into a chat, not even the one with your assistant.
+**Your GWDG key.** You create it yourself, for free, with your university login, and enter it in OpenCode under **Settings**, **Providers**, **GWDG SAIA**; the guide [OpenCode with your own GWDG key](https://hands-on-computer-science.de/cs/en/items/opencode-gwdg-key/) shows every step. Treat the key like a password: whoever has it works under your name and uses up your limits, so do not send it to anyone and do not paste it into a chat, not even the one with your assistant. If you have an OpenAI key of your own, which you create and pay for yourself, you can choose GPT-6 Luna instead.
 
 ## Part 2: your assistant takes over
 

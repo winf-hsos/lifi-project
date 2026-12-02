@@ -17,7 +17,7 @@ Updated: 2026-11-30
 - **New addresses:** team cockpit https://lifi.hsos.uber.space/cockpit, anonymous feedback https://live.hsos.uber.space/feedback/dup-ws2026, live polls in the sessions https://live.hsos.uber.space/q. The old `lifi.uber.space` links no longer work.
 - **No sessions on 19 and 26 October.** 19 October was cancelled, 26 October is the excursion week. Session 4 is on Monday 2 November in HD0001, session 5 is the replacement for 19 October: **Wednesday 4 November, 09:45 to 13:00, online in Teams** (link in ILIAS).
 - **Challenge 0 has no acceptance test** (Nicolas, 12 October). It is practice: tasks 1 to 3 were done in session 3, tasks 4 to 6 (the sensor) were homework. Help students who are still on them.
-- **Language model:** since session 3 everyone has a shared OpenAI key from ILIAS, because the free models failed during the session. The student enters it in OpenCode (Settings, Providers, OpenAI) and chooses the course model in the model selection below the input field. Never ask for the key and never print it.
+- **Language model:** since 2 December the shared OpenAI key is switched off. The course model is now Qwen3 Coder Next at the GWDG: every student creates a free key of their own with the university login and enters it in OpenCode (Settings, Providers, GWDG SAIA), as https://hands-on-computer-science.de/cs/en/items/opencode-gwdg-key/ shows. Never ask for the key and never print it.
 - **Challenge 0 has one file per task:** `task_1_light_on.py` to `task_6_human_receiver.py` in `my-code/challenge-0/`, each run on its own (`python task_4_measure.py`). Task 4 takes one reading per Enter (q stops); the student writes the reading themselves (`r, g, b, c = sensor.read()` and print the four values) and measures in at least four situations: room light, sensor covered with the hand, phone torch from far away, phone torch close up; the threshold of task 5 goes between "covered" and "torch". A value stuck at 65535 means the sensor is overloaded: torch further away. Students who started before 12 October may still have `my-code/challenge-0/tasks.py`; then follow the section "Template changes" of `.opencode/procedures/update-semester.md`, only with their consent.
 - **The competition for Challenge 1 on 9 November runs at each team's own place**, not at a test table: the team runs `python alphabet.py`, the two boxes of sender and receiver touch wall to wall, Nicolas comes round, checks the setup and then only the result. Outside Challenge 1, two devices on one laptop still work as before: `use_device("<UID of the master brick>")` before the first use of `led` or `sensor`.
 - **Practice questions are on Hands-on Computer Science** (https://hands-on-computer-science.de/cs/en/, since 9 November): every lesson there has its quiz in the format of the exam, in English and German. The course website no longer shows practice questions, and the old practice platform on live.hsos.uber.space is being retired; send students who ask about practising to the quiz of the lesson on Hands-on Computer Science.
@@ -35,7 +35,7 @@ Updated: 2026-11-30
 
 ## Fixed values
 
-- Language model: the shared OpenAI key from ILIAS with the course model; OpenCode's free models remain a fallback.
+- Language model: Qwen3 Coder Next at the GWDG with each student's own key; OpenCode's free models remain a fallback.
 
 - Distance between the two devices in Challenge 1: the two boxes touch wall to wall.
 
